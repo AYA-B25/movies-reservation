@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -41,6 +42,7 @@ public class SecurityConfig {
                          .sessionCreationPolicy(SessionCreationPolicy.STATELESS))//Spring Security ne doit pas utiliser une session HTTP pour conserver l'authentification entre les requêtes À chaque requête, le JWT sera utilisé pour reconstruire l'authentification
                  .authorizeHttpRequests(auth -> auth
                          .requestMatchers("/api/auth/**").permitAll()
+                         .requestMatchers(HttpMethod.GET, "/api/movies/**").permitAll()
                          .requestMatchers("/error").permitAll()//si mon app léve une exception metier Spring Boot effectue un dispatch interne vers /error pour produire la réponse d'erreur => doit être public
                          .requestMatchers("/api/admin/**").hasRole("ADMIN")
                          .anyRequest().authenticated())
