@@ -3,9 +3,10 @@ package com.example.backend.entities;
 import lombok.NoArgsConstructor;
 import jakarta.persistence.*;
 import lombok.*;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+
+import static jakarta.persistence.CascadeType.ALL;
 
 @Entity
 @Table(name = "theaters")
@@ -25,7 +26,8 @@ public class Theater {
     @Column(nullable = false)
     private int capacity;
 
-    @OneToMany(mappedBy = "theater")
+    @OneToMany(mappedBy = "theater",
+            cascade = ALL, orphanRemoval = true)
     private List<Seat> seats = new ArrayList<>();
 
     public void addSeat(Seat seat) {                       // AJOUT

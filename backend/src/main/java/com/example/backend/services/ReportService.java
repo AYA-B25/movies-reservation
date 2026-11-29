@@ -45,7 +45,7 @@ public class ReportService {
         LocalDate start = (from != null) ? from : LocalDate.now();
         LocalDate end = (to != null) ? to : start.plusDays(30);
         if (end.isBefore(start)) {
-            throw new InvalidRequestException("La date de fin précède la date de début");
+            throw new InvalidRequestException("The end date is before the start date");
         }
 
 

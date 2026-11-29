@@ -37,9 +37,12 @@ public class MovieController {
     }
 
     @GetMapping("/{id}/showtimes")
-    public ResponseEntity<List<ShowtimeResponse>> fetchMovieShowtimes(@PathVariable Long id){
+    public ResponseEntity<List<ShowtimeResponse>> fetchMovieShowtimes(
+            @PathVariable Long id,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date){
 
-        List<ShowtimeResponse> showtimeResponses = showtimeService.getShowtimesByMovie(id);
+        List<ShowtimeResponse> showtimeResponses = showtimeService.getShowtimesByMovie(id, date);
         return ResponseEntity.ok(showtimeResponses);
     }
 

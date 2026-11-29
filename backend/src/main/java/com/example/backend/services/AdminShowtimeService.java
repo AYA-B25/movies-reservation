@@ -56,7 +56,7 @@ public class AdminShowtimeService {
         Showtime showtime = getOrThrow(id);
         if (reservationRepository.existsByShowtimeId(id)) {
             throw new ResourceInUseException(
-                    "Cette séance a des réservations : elle ne peut plus être modifiée");
+                    "This showtime has reservations: it can no longer be modified");
         }
         apply(showtime, request, id);
         return toResponse(showtime);          // pas de save : l'entité est suivie par la transaction
@@ -67,7 +67,7 @@ public class AdminShowtimeService {
         Showtime showtime = getOrThrow(id);
         if (reservationRepository.existsByShowtimeId(id)) {
             throw new ResourceInUseException(
-                    "Cette séance a des réservations : elle ne peut pas être supprimée");
+                    "This showtime has reservations: it cannot be deleted");
         }
         showtimeRepository.delete(showtime);
     }
@@ -76,20 +76,20 @@ public class AdminShowtimeService {
     private void apply(Showtime showtime, ShowtimeRequest request, Long excludeId) {
         Movie movie = movieRepository.findById(request.getMovieId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Film introuvable : " + request.getMovieId()));
+                        "Movie not found: " + request.getMovieId()));
         Theater theater = theaterRepository.findById(request.getTheaterId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Salle introuvable : " + request.getTheaterId()));
+                        "Theater not found: " + request.getTheaterId()));
 
         LocalDateTime start = request.getStartTime();
         if (!start.isAfter(LocalDateTime.now())) {
-            throw new InvalidRequestException("La séance doit commencer dans le futur");
+            throw new InvalidRequestException("The showtime must start in the future");
         }
         LocalDateTime end = start.plusMinutes(movie.getDurationMinutes());
 
         if (showtimeRepository.countOverlapping(theater.getId(), start, end, excludeId) > 0) {
             throw new ShowtimeOverlapException(
-                    "Cette salle est déjà occupée sur ce créneau");
+                    "This theater is already booked for this time slot");
         }
 
         showtime.setMovie(movie);
@@ -101,7 +101,7 @@ public class AdminShowtimeService {
 
     private Showtime getOrThrow(Long id) {
         return showtimeRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Séance introuvable : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Showtime not found: " + id));
     }
 
     private AdminShowtimeResponse toResponse(Showtime s) {

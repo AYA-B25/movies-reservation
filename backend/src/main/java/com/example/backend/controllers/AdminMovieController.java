@@ -21,7 +21,7 @@ public class AdminMovieController {
 
     @GetMapping
     public List<MovieResponse> findAll() {
-        return movieService.searchMovies(null, null, null);
+        return movieService.findAllMovies();
     }
 
     @GetMapping("/{id}")

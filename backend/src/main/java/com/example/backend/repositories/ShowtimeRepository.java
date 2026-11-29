@@ -19,6 +19,7 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Long> {
     List<Showtime> findByMovieIdAndStartTimeGreaterThanEqualAndStartTimeLessThanOrderByStartTimeAsc(
             Long movieId, LocalDateTime start, LocalDateTime end);
     boolean existsByMovieId(Long movieId);
+    boolean existsByMovieIdAndStartTimeAfter(Long movieId, LocalDateTime time);
     boolean existsByTheaterId(Long id) ;
     @Query("""
     select count(s) from Showtime s

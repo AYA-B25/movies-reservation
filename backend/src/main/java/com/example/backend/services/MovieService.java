@@ -13,6 +13,7 @@ import com.example.backend.repositories.GenreRepository;
 import com.example.backend.repositories.MovieRepository;
 import com.example.backend.repositories.ShowtimeRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,24 +33,22 @@ public class MovieService {
 
     @Transactional(readOnly = true)
     public List<MovieResponse> searchMovies(String title, String genre, LocalDate date){
-        LocalDateTime now = LocalDateTime.now();
-        LocalDateTime start = now;
-        LocalDateTime end = now.plusYears(1);   // limit when no date is chosen
-
-        if (date != null) {
-            end = date.plusDays(1).atStartOfDay();
-            if (date.atStartOfDay().isAfter(now)) {
-                start = date.atStartOfDay();
-            }
-        }
+        ShowtimeWindow window = ShowtimeWindow.upcoming(date);
 
         String titleFilter = (title == null) ? "" : title.trim();   // "" matches every title
         String genreFilter = (genre == null || genre.isBlank()) ? null : genre.trim();
 
-        List<Movie> movieList = movieRepository.findMovies(titleFilter, genreFilter, start, end);
+        List<Movie> movieList = movieRepository.findMovies(
+                titleFilter, genreFilter, window.start(), window.end());
 
         return movieMapper.toResponseList(movieList);
 
+    }
+
+    // Liste admin : tous les films, même ceux sans séance à venir
+    @Transactional(readOnly = true)
+    public List<MovieResponse> findAllMovies() {
+        return movieMapper.toResponseList(movieRepository.findAll(Sort.by("title")));
     }
 
     @Transactional(readOnly = true)
@@ -72,7 +71,13 @@ public class MovieService {
     @Transactional
     public MovieDetailsResponse updateMovie(Long id, MovieRequest request) {
         Movie movie = movieRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Film introuvable : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Movie not found: " + id));
+        // La fin des séances est calculée avec la durée : on ne la change pas s'il y a des séances à venir
+        if (movie.getDurationMinutes() != request.getDurationMinutes()
+                && showtimeRepository.existsByMovieIdAndStartTimeAfter(id, LocalDateTime.now())) {
+            throw new ResourceInUseException(
+                    "This movie has upcoming showtimes: its duration cannot be changed");
+        }
         applyRequest(movie, request);
         return getMovieById(id);
     }
@@ -80,9 +85,9 @@ public class MovieService {
     @Transactional
     public void deleteMovie(Long id) {
         Movie movie = movieRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Film introuvable : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Movie not found: " + id));
         if (showtimeRepository.existsByMovieId(id)) {
-            throw new ResourceInUseException("Ce film a des séances : supprime-les d'abord");
+            throw new ResourceInUseException("This movie has showtimes: delete them first");
         }
         movieRepository.delete(movie);
     }
@@ -91,7 +96,7 @@ public class MovieService {
     private void applyRequest(Movie movie, MovieRequest request) {
         Set<Genre> genres = new HashSet<>(genreRepository.findAllById(request.getGenreIds()));
         if (genres.size() != request.getGenreIds().size()) {
-            throw new ResourceNotFoundException("Un ou plusieurs genres sont introuvables");
+            throw new ResourceNotFoundException("One or more genres were not found");
         }
         movie.setTitle(request.getTitle().trim());
         movie.setDescription(request.getDescription().trim());

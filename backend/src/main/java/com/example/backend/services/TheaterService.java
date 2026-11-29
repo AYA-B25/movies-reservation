@@ -29,7 +29,7 @@ public class TheaterService {
     public TheaterResponse create(TheaterCreateRequest request) {
         String name = request.getName().trim();
         if (theaterRepository.existsByNameIgnoreCase(name)) {
-            throw new DuplicateResourceException("Cette salle existe déjà : " + name);
+            throw new DuplicateResourceException("Theater already exists: " + name);
         }
 
         Theater theater = new Theater();
@@ -63,7 +63,7 @@ public class TheaterService {
         Theater theater = getOrThrow(id);
         String name = request.getName().trim();
         if (theaterRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
-            throw new DuplicateResourceException("Cette salle existe déjà : " + name);
+            throw new DuplicateResourceException("Theater already exists: " + name);
         }
         theater.setName(name);
         return toResponse(theater);
@@ -73,14 +73,14 @@ public class TheaterService {
     public void delete(Long id) {
         Theater theater = getOrThrow(id);
         if (showtimeRepository.existsByTheaterId(id)) {
-            throw new ResourceInUseException("Cette salle a des séances : supprime-les d'abord");
+            throw new ResourceInUseException("This theater has showtimes: delete them first");
         }
         theaterRepository.delete(theater);                       // la cascade supprime les sièges
     }
 
     private Theater getOrThrow(Long id) {
         return theaterRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Salle introuvable : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Theater not found: " + id));
     }
 
     private TheaterResponse toResponse(Theater theater) {

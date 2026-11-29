@@ -22,7 +22,6 @@ public class CinemaDataSeeder implements CommandLineRunner {
 
     private final MovieRepository movieRepository;
     private final TheaterRepository theaterRepository;
-    private final SeatRepository seatRepository;
     private final ShowtimeRepository showtimeRepository;
     private final GenreRepository genreRepository;
 
@@ -59,19 +58,17 @@ public class CinemaDataSeeder implements CommandLineRunner {
 
         Theater theater = new Theater();
         theater.setName("Salle 1");
-        theater = theaterRepository.save(theater);
 
-        List<Seat> seats = new ArrayList<>();
         for (char row = 'A'; row <= 'E'; row++) {
             for (int number = 1; number <= 8; number++) {
                 Seat seat = new Seat();
                 seat.setRowLabel(String.valueOf(row));
                 seat.setNumber(number);
-                seat.setTheater(theater);
-                seats.add(seat);
+                theater.addSeat(seat);
             }
         }
-        seatRepository.saveAll(seats);
+        theater.setCapacity(theater.getSeats().size());
+        theater = theaterRepository.save(theater);     // la cascade enregistre les sièges
 
         LocalDateTime start = LocalDateTime.now().plusDays(2)
                 .withHour(20).withMinute(0).withSecond(0).withNano(0);

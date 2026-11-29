@@ -10,6 +10,8 @@ import java.util.List;
 
 public interface MovieRepository extends JpaRepository<Movie, Long> {
 
+    boolean existsByGenresId(Long genreId);
+
     @Query("""                                                                                                                                        
       SELECT m                                                                                                                                      
       FROM Showtime s JOIN s.movie m                                                                                                                

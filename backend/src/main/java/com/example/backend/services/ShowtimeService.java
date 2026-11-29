@@ -11,7 +11,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -24,17 +24,16 @@ public class ShowtimeService {
 
 
     @Transactional(readOnly = true)
-    public List<ShowtimeResponse> getShowtimesByMovie(Long movieId){
+    public List<ShowtimeResponse> getShowtimesByMovie(Long movieId, LocalDate date){
 
         if (!movieRepository.existsById(movieId)) {
             throw new MovieNotFoundException("Movie not found");
         }
 
-        LocalDateTime start = LocalDateTime.now();
-        LocalDateTime end = start.plusDays(7);
+        ShowtimeWindow window = ShowtimeWindow.upcoming(date);
 
         List<Showtime> showtimeList = showtimeRepository.findByMovieIdAndStartTimeGreaterThanEqualAndStartTimeLessThanOrderByStartTimeAsc(
-                 movieId,  start, end);
+                 movieId,  window.start(), window.end());
 
         return showtimeMapper.toResponseList(showtimeList);
     }

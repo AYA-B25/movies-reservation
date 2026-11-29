@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.* ;
 
 
 @RestController
-@RequestMapping("/api/auth/reservations")
+@RequestMapping("/api/reservations")
 @RequiredArgsConstructor
 public class ReservationController {
 
