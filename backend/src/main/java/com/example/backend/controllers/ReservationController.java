@@ -5,14 +5,14 @@ import com.example.backend.dtos.ReservationResponse;
 import com.example.backend.services.ReservationService;
 import jakarta.validation.Valid;
 import lombok.*;
-import org.apache.tomcat.util.net.openssl.ciphers.Authentication;
+import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.* ;
 
 
 @RestController
-@RequestMapping("/api/reservations")
+@RequestMapping("/api/auth/reservations")
 @RequiredArgsConstructor
 public class ReservationController {
 
@@ -22,7 +22,7 @@ public class ReservationController {
     public ResponseEntity<ReservationResponse> create( @Valid @RequestBody ReservationRequest request,  Authentication authentication) {
 
         ReservationResponse response =
-                reservationService.createReservation(authentication.name(), request);
+                reservationService.createReservation(authentication.getName(), request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
