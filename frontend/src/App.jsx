@@ -1,122 +1,54 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import AuthProvider from './auth/AuthProvider'
+import Layout from './components/Layout'
+import RequireAuth from './components/RequireAuth'
+import AdminLayout from './pages/admin/AdminLayout'
+import AdminGenres from './pages/admin/Genres'
+import AdminMovies from './pages/admin/Movies'
+import AdminReports from './pages/admin/Reports'
+import AdminReservations from './pages/admin/Reservations'
+import AdminShowtimes from './pages/admin/Showtimes'
+import AdminTheaters from './pages/admin/Theaters'
+import AuthPage from './pages/AuthPage'
+import Home from './pages/Home'
+import MovieDetails from './pages/MovieDetails'
+import MyReservations from './pages/MyReservations'
+import NotFound from './pages/NotFound'
+import Seats from './pages/Seats'
 
-function App() {
-  const [count, setCount] = useState(0)
-
+export default function App() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* the seat page has its own header with the booking steps */}
+          <Route path="showtimes/:id/seats" element={<Seats />} />
 
-      <div className="ticks"></div>
+          <Route element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path="movies/:id" element={<MovieDetails />} />
+            <Route path="login" element={<AuthPage key="login" mode="login" />} />
+            <Route path="register" element={<AuthPage key="register" mode="register" />} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+            <Route element={<RequireAuth />}>
+              <Route path="reservations" element={<MyReservations />} />
+            </Route>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+            <Route element={<RequireAuth role="ADMIN" />}>
+              <Route path="admin" element={<AdminLayout />}>
+                <Route index element={<AdminReports />} />
+                <Route path="movies" element={<AdminMovies />} />
+                <Route path="genres" element={<AdminGenres />} />
+                <Route path="theaters" element={<AdminTheaters />} />
+                <Route path="showtimes" element={<AdminShowtimes />} />
+                <Route path="reservations" element={<AdminReservations />} />
+              </Route>
+            </Route>
+
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
-
-export default App
