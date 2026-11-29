@@ -1,14 +1,19 @@
 package com.example.backend.services ;
+import com.example.backend.dtos.AdminReservationResponse;
+import com.example.backend.dtos.PageResponse;
 import com.example.backend.dtos.ReservationRequest;
 import com.example.backend.dtos.ReservationResponse;
 import com.example.backend.entities.*;
 import com.example.backend.exceptions.*;
 import com.example.backend.repositories.*;
 
-import jakarta.transaction.Transactional;
+
 import  lombok.* ;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -101,6 +106,22 @@ public class ReservationService {
                 seatLabels,
                 saved.getTotalPrice(),
                 saved.getCreatedAt());
+    }
+    @Transactional(readOnly = true)
+    public PageResponse<AdminReservationResponse> getAllReservations(ReservationStatus status,
+                                                                     Pageable pageable) {
+        Page<Reservation> page = (status == null)
+                ? reservationRepository.findAll(pageable)
+                : reservationRepository.findByStatus(status, pageable);
+        return PageResponse.of(page.map(this::toAdminResponse));
+    }
+
+    private AdminReservationResponse toAdminResponse(Reservation r) {
+        Showtime s = r.getShowtime();
+        return new AdminReservationResponse(r.getId(), r.getUser().getEmail(),
+                s.getId(), s.getMovie().getTitle(), s.getStartTime(),
+                r.getSeats().size(), r.getTotalPrice(), r.getStatus(),
+                r.getCreatedAt(), r.getCancelledAt());
     }
 }
 
