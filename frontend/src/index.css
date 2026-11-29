@@ -127,6 +127,17 @@ h3 {
 
 /* ---------- buttons, pills, fields ---------- */
 
+.footer {
+  padding: 24px var(--gutter);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.footer a {
+  color: var(--muted);
+}
+
 .btn {
   display: inline-flex;
   align-items: center;

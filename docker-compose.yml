@@ -39,6 +39,7 @@ services:
       ADMIN_LASTNAME: ${ADMIN_LASTNAME}
       # fuseau horaire du cinéma : les heures des séances sont des heures locales
       TZ: ${TZ:-Africa/Casablanca}
+      APP_DEMO_DATA: ${APP_DEMO_DATA:-false}
     depends_on:
       mysql:
         condition: service_healthy

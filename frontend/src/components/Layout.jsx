@@ -44,6 +44,11 @@ export default function Layout() {
       <main>
         <Outlet />
       </main>
+      {/* attribution required by TMDB, the source of the demo movies and posters */}
+      <footer className="footer">
+        This product uses the <a href="https://www.themoviedb.org/">TMDB</a> API but is not
+        endorsed or certified by TMDB.
+      </footer>
     </>
   )
 }

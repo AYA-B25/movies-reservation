@@ -1,6 +1,6 @@
 // The app name is shown in two colors: NAME_START in white, NAME_END in red.
-export const NAME_START = 'REEL'
-export const NAME_END = 'SEAT'
+export const NAME_START = 'CINE'
+export const NAME_END = 'BOOK'
 export const APP_NAME = 'CineBook'
 
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
