@@ -21,6 +21,15 @@ public class Theater {
     @Column(nullable = false)
     private String name;
 
+
+    @Column(nullable = false)
+    private int capacity;
+
     @OneToMany(mappedBy = "theater")
     private List<Seat> seats = new ArrayList<>();
+
+    public void addSeat(Seat seat) {                       // AJOUT
+        seats.add(seat);
+        seat.setTheater(this);
+    }
 }
