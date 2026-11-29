@@ -58,7 +58,7 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Long> {
     from Showtime s
     join s.movie m
     join s.theater t
-    left join ReservationSeat rs on rs.showtime = s
+    left join ReservationSeat rs on rs.showtime = s and rs.active = true
     where s.startTime >= :from and s.startTime < :to
     group by s.id, m.title, t.name, s.startTime, t.capacity
     order by s.startTime

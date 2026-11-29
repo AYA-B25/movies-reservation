@@ -46,6 +46,13 @@ public class Reservation {
     @OneToMany(mappedBy = "reservation", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ReservationSeat> seats = new ArrayList<>();
 
+    // Annule la réservation et libère ses sièges
+    public void cancel(LocalDateTime when) {
+        status = ReservationStatus.CANCELLED;
+        cancelledAt = when;
+        seats.forEach(seat -> seat.setActive(null));
+    }
+
     public void addSeat(ReservationSeat reservationSeat) {
         seats.add(reservationSeat);
         reservationSeat.setReservation(this);

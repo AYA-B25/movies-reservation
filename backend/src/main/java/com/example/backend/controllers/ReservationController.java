@@ -33,4 +33,9 @@ public class ReservationController {
     public List<ReservationResponse> findMine(Authentication authentication) {
         return reservationService.getUserReservations(authentication.getName());
     }
+
+    @PostMapping("/{id}/cancel")
+    public ReservationResponse cancel(@PathVariable Long id, Authentication authentication) {
+        return reservationService.cancelReservation(authentication.getName(), id);
+    }
 }

@@ -68,7 +68,8 @@ public class ReservationService {
         }
 
         // 6. Aucun siège déjà pris pour cette séance
-        if (reservationSeatRepository.existsByShowtimeIdAndSeatIdIn(showtime.getId(), seatIds)) {
+        if (reservationSeatRepository.existsByShowtimeIdAndSeatIdInAndActiveTrue(
+                showtime.getId(), seatIds)) {
             throw new SeatAlreadyReservedException("One or more seats are already reserved");
         }
 
@@ -109,6 +110,27 @@ public class ReservationService {
                 .toList();
     }
 
+    // Annulation : uniquement sa propre réservation, et avant le début de la séance
+    @Transactional
+    public ReservationResponse cancelReservation(String userEmail, Long reservationId) {
+        Reservation reservation = reservationRepository
+                .findByIdAndUserEmail(reservationId, userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Reservation not found: " + reservationId));
+
+        if (reservation.getStatus() == ReservationStatus.CANCELLED) {
+            throw new InvalidReservationException("This reservation is already cancelled");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        if (!reservation.getShowtime().getStartTime().isAfter(now)) {
+            throw new InvalidReservationException(
+                    "Only upcoming reservations can be cancelled");
+        }
+
+        reservation.cancel(now);      // pas de save : l'entité est suivie par la transaction
+        return toResponse(reservation);
+    }
+
     private ReservationResponse toResponse(Reservation reservation) {
         // tri par rangée puis par numéro : A2 avant A10
         List<String> seatLabels = reservation.getSeats().stream()
@@ -126,8 +148,10 @@ public class ReservationService {
                 showtime.getStartTime(),
                 seatLabels,
                 reservation.getTotalPrice(),
-                reservation.getCreatedAt());
+                reservation.getCreatedAt(),
+                reservation.getCancelledAt());
     }
+
     @Transactional(readOnly = true)
     public PageResponse<AdminReservationResponse> getAllReservations(ReservationStatus status,
                                                                      Pageable pageable) {

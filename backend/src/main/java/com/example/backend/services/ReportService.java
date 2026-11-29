@@ -30,7 +30,7 @@ public class ReportService {
                 reservationRepository.sumTotalPriceByStatus(ReservationStatus.CONFIRMED),
                 reservationRepository.countByStatus(ReservationStatus.CONFIRMED),
                 reservationRepository.countByStatus(ReservationStatus.CANCELLED),
-                reservationSeatRepository.count());
+                reservationSeatRepository.countByActiveTrue());
     }
     @Transactional(readOnly = true)
     public List<MovieRevenueResponse> revenueByMovie() {

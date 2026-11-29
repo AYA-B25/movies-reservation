@@ -18,4 +18,5 @@ public class ReservationResponse {
     private List<String> seats;
     private BigDecimal totalPrice;
     private LocalDateTime createdAt;
+    private LocalDateTime cancelledAt;
 }

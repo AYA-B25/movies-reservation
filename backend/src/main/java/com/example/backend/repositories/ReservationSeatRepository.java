@@ -12,9 +12,14 @@ import java.util.Set;
 
 public interface ReservationSeatRepository extends JpaRepository<ReservationSeat, Long> {
 
-    boolean existsByShowtimeIdAndSeatIdIn(Long showtimeId, Collection<Long> seatIds);
+    boolean existsByShowtimeIdAndSeatIdInAndActiveTrue(Long showtimeId, Collection<Long> seatIds);
 
-    @Query("select rs.seat.id from ReservationSeat rs where rs.showtime.id = :showtimeId")
+    long countByActiveTrue();
+
+    @Query("""
+        select rs.seat.id from ReservationSeat rs
+        where rs.showtime.id = :showtimeId and rs.active = true
+        """)
     Set<Long> findReservedSeatIds(@Param("showtimeId") Long showtimeId);
 
     @Query("""
