@@ -43,6 +43,8 @@ public class SecurityConfig {
                  .authorizeHttpRequests(auth -> auth
                          .requestMatchers("/api/auth/**").permitAll()
                          .requestMatchers(HttpMethod.GET, "/api/movies/**").permitAll()
+                         .requestMatchers(HttpMethod.GET, "/api/showtimes/*/seats").permitAll()
+                         .requestMatchers(HttpMethod.GET, "/api/genres").permitAll()
                          .requestMatchers("/error").permitAll()//si mon app léve une exception metier Spring Boot effectue un dispatch interne vers /error pour produire la réponse d'erreur => doit être public
                          .requestMatchers("/api/admin/**").hasRole("ADMIN")
                          .anyRequest().authenticated())

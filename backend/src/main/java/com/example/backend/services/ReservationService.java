@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -97,19 +98,35 @@ public class ReservationService {
         }
 
         // 9. Convertir en DTO
-        List<String> seatLabels = saved.getSeats().stream()
-                .map(rs -> rs.getSeat().getRowLabel() + rs.getSeat().getNumber())
-                .sorted()
+        return toResponse(saved);
+    }
+
+    // Les réservations de l'utilisateur connecté, la plus récente d'abord
+    @Transactional(readOnly = true)
+    public List<ReservationResponse> getUserReservations(String userEmail) {
+        return reservationRepository.findByUserEmailOrderByCreatedAtDesc(userEmail).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    private ReservationResponse toResponse(Reservation reservation) {
+        // tri par rangée puis par numéro : A2 avant A10
+        List<String> seatLabels = reservation.getSeats().stream()
+                .map(ReservationSeat::getSeat)
+                .sorted(Comparator.comparing(Seat::getRowLabel).thenComparingInt(Seat::getNumber))
+                .map(seat -> seat.getRowLabel() + seat.getNumber())
                 .toList();
 
+        Showtime showtime = reservation.getShowtime();
+
         return new ReservationResponse(
-                saved.getId(),
-                saved.getStatus(),
+                reservation.getId(),
+                reservation.getStatus(),
                 showtime.getMovie().getTitle(),
                 showtime.getStartTime(),
                 seatLabels,
-                saved.getTotalPrice(),
-                saved.getCreatedAt());
+                reservation.getTotalPrice(),
+                reservation.getCreatedAt());
     }
     @Transactional(readOnly = true)
     public PageResponse<AdminReservationResponse> getAllReservations(ReservationStatus status,

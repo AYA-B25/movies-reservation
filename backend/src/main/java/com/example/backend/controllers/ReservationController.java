@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.* ;
 
+import java.util.List;
+
 
 @RestController
 @RequestMapping("/api/reservations")
@@ -25,5 +27,10 @@ public class ReservationController {
                 reservationService.createReservation(authentication.getName(), request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping("/me")
+    public List<ReservationResponse> findMine(Authentication authentication) {
+        return reservationService.getUserReservations(authentication.getName());
     }
 }

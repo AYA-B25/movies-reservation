@@ -4,15 +4,21 @@ import com.example.backend.entities.Reservation;
 import com.example.backend.entities.ReservationStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long>
 {
     boolean existsByShowtimeId(Long id);
+
+    // charge la séance, le film et les sièges en une seule requête
+    @EntityGraph(attributePaths = {"showtime.movie", "seats.seat"})
+    List<Reservation> findByUserEmailOrderByCreatedAtDesc(String email);
 
     Page<Reservation> findByStatus(ReservationStatus status, Pageable pageable);
 

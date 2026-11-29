@@ -8,10 +8,14 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 public interface ReservationSeatRepository extends JpaRepository<ReservationSeat, Long> {
 
     boolean existsByShowtimeIdAndSeatIdIn(Long showtimeId, Collection<Long> seatIds);
+
+    @Query("select rs.seat.id from ReservationSeat rs where rs.showtime.id = :showtimeId")
+    Set<Long> findReservedSeatIds(@Param("showtimeId") Long showtimeId);
 
     @Query("""
         select m.id as movieId, m.title as title,

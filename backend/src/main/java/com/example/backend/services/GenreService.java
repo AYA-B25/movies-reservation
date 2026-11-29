@@ -10,6 +10,7 @@ import com.example.backend.repositories.GenreRepository;
 import com.example.backend.repositories.MovieRepository;
 
 import lombok.*;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,7 +36,7 @@ public class GenreService {
 
     @Transactional(readOnly = true)
     public List<GenreResponse> findAll() {
-        return genreRepository.findAll().stream().map(this::toResponse).toList();
+        return genreRepository.findAll(Sort.by("name")).stream().map(this::toResponse).toList();
     }
 
     @Transactional(readOnly = true)
