@@ -34,15 +34,14 @@ public class AdminInitializer implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
 
     @Override
-    public void run(String... args) throws Exception {
+    public void run(String... args) {
 
         if (adminEmail == null || adminEmail.isBlank() || adminPassword==null || adminPassword.isBlank()){
             log.warn("Admin initialization skipped: email or password is missing.");
             return;
         }
-        adminEmail = adminEmail.trim().toLowerCase(Locale.ROOT);
-        adminPassword = adminPassword.trim().toLowerCase();
-        if(userRepository.existsByEmail(adminEmail)){
+        String email = adminEmail.trim().toLowerCase(Locale.ROOT);
+        if(userRepository.existsByEmail(email)){
             log.warn("Admin initialization skipped: email already exists.");
             return;
         }

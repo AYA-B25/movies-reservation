@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 @Component
@@ -23,6 +24,7 @@ public class CinemaDataSeeder implements CommandLineRunner {
     private final TheaterRepository theaterRepository;
     private final SeatRepository seatRepository;
     private final ShowtimeRepository showtimeRepository;
+    private final GenreRepository genreRepository;
 
     @Override
     public void run(String... args) {
@@ -30,15 +32,33 @@ public class CinemaDataSeeder implements CommandLineRunner {
             return;                                  // déjà rempli : on ne recommence pas
         }
 
+        Genre genre = new Genre();
+        genre.setName("Comedy");
+        genreRepository.save(genre);
+
+        Genre genre1 = new Genre();
+        genre1.setName("Action");
+        genreRepository.save(genre1);
+
+        Genre genre2 = new Genre();
+        genre2.setName("Drama");
+        genreRepository.save(genre2);
+
+        Genre genre3 = new Genre();
+        genre3.setName("Romantic");
+        genreRepository.save(genre3);
+
         Movie movie = new Movie();
         movie.setTitle("Film de test");
         movie.setDescription("Un film pour tester la réservation");
         movie.setPosterImageUrl("https://exemple.com/affiche.jpg");
         movie.setDurationMinutes(120);
+        Collection<Genre> genres = new ArrayList<>(List.of(genre3, genre2));
+        movie.setGenres(genres);
         movie = movieRepository.save(movie);
 
         Theater theater = new Theater();
-        theater.setTitle("Salle 1");
+        theater.setName("Salle 1");
         theater = theaterRepository.save(theater);
 
         List<Seat> seats = new ArrayList<>();

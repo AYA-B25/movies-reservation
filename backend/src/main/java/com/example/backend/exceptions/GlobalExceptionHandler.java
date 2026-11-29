@@ -13,6 +13,7 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.Instant;
 import java.util.stream.Collectors;
@@ -69,5 +70,30 @@ public class GlobalExceptionHandler {
         }
         log.error("Unexpected error on {}", request.getRequestURI(), ex);
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected error", request);
+    }
+
+    @ExceptionHandler(MovieNotFoundException.class)
+    ResponseEntity<ErrorResponseDTO> movieNotFound(MovieNotFoundException ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ResponseEntity<ErrorResponseDTO> mismathArgument(MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "Invalid value for parameter: " + ex.getName(), request);
+    }
+
+    @ExceptionHandler(ShowtimeNotFoundException.class)
+    ResponseEntity<ErrorResponseDTO> showtimeNotFound(ShowtimeNotFoundException ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(SeatAlreadyReservedException.class)
+    ResponseEntity<ErrorResponseDTO> seatTaken(SeatAlreadyReservedException ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidReservationException.class)
+    ResponseEntity<ErrorResponseDTO> invalidReservation(InvalidReservationException ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
     }
 }

@@ -19,15 +19,8 @@ public class Theater {
     private Long id;
 
     @Column(nullable = false)
-    private String title;
+    private String name;
 
-    @Column(length = 2000)
-    private String description;
-
-    private String posterImageUrl;
-
-    @Column(nullable = false)
-    private int durationMinutes;
     @OneToMany(mappedBy = "theater")
     private List<Seat> seats = new ArrayList<>();
 }
